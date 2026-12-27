@@ -32,8 +32,13 @@ env:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
+    env:
+      # Incremental cargo artifacts are gigabytes of the build disk and of
+      # no use in CI; cap parallel rustc memory too (linking is the spike).
+      CARGO_INCREMENTAL: "0"
+      CARGO_BUILD_JOBS: "2"
     strategy:
       fail-fast: false
       matrix:
@@ -68,7 +73,10 @@ jobs:
             /opt/hostedtoolcache/helm \
             /opt/hostedtoolcache/kubectl \
             /var/lib/docker/* \
+            /usr/local/lib/android/sdk/system-images \
+            /usr/local/lib/android/sdk/emulator \
             ~/.cache/* 2>/dev/null || true
+          sudo apt-get clean
           df -h /
 
       - name: Checkout repository
@@ -182,7 +190,12 @@ jobs:
         run: flutter test test/cs_repo_url_test.dart
 
       - name: Build TV APK (${{ matrix.abi }} only)
-        run: flutter build apk $BUILD_MODE --target-platform ${{ matrix.platform }}
+        run: |
+          flutter build apk $BUILD_MODE --target-platform ${{ matrix.platform }}
+          ec=$?
+          df -h /
+          du -sh build ~/.gradle ~/.cargo ~/.rustup 2>/dev/null || true
+          exit $ec
 
       - name: Rename APK
         working-directory: build/app/outputs/flutter-apk
@@ -205,7 +218,7 @@ jobs:
   release:
     needs: build
     if: github.event_name == 'push' || inputs.release
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - name: Checkout repository (for RELEASE_NOTES.md)
