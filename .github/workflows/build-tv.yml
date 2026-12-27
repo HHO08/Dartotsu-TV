@@ -39,6 +39,7 @@ jobs:
       # no use in CI; cap parallel rustc memory too (linking is the spike).
       CARGO_INCREMENTAL: "0"
       CARGO_BUILD_JOBS: "2"
+      CARGO_PROFILE_RELEASE_STRIP: "symbols"
     strategy:
       fail-fast: false
       matrix:
@@ -60,6 +61,9 @@ jobs:
       - name: Reclaim runner disk
         run: |
           df -h /
+          du -sh /opt/hostedtoolcache /usr/local/lib/android/sdk/* 2>/dev/null | sort -h | tail -20
+          sudo rm -rf /opt/hostedtoolcache/* /var/lib/docker /var/lib/snapd/snaps/* 2>/dev/null || true
+          sudo rm -rf /usr/local/lib/android/sdk/ndk/* 2>/dev/null || true
           sudo rm -rf \
             /opt/ghc \
             /usr/share/dotnet \
