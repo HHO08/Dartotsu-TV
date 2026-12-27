@@ -40,21 +40,36 @@ jobs:
         include:
           - abi: arm64-v8a
             platform: android-arm64
+            cargoDir: aarch64-linux-android
           - abi: armeabi-v7a
             platform: android-arm
+            cargoDir: armv7-linux-androideabi
     steps:
-      # Stock ubuntu-latest images leave only ~14 GB free; reclaim the
-      # preinstalled Haskell/dotnet/boost/docker payloads first. The
-      # Android SDK is explicitly preserved.
-      - name: Free disk space
-        uses: jlumbroso/free-disk-space@main
-        with:
-          android: false
-          dotnet: true
-          haskell: true
-          large-packages: true
-          docker-images: true
-          swap-storage: false
+      # Stock ubuntu-latest images leave only ~14 GB free and this build
+      # (Flutter + Gradle + two cargokit Rust trees) fills it. Reclaim the
+      # big preinstalled payloads ourselves — the generic free-disk action
+      # only found ~1 GB on the Ubuntu 26.04 image (its paths assume the
+      # 22.04/24.04 layout). The Android SDK is explicitly preserved;
+      # hostedtoolcache entries removed here are reinstalled on demand by
+      # the setup actions below (Flutter, Temurin JDK).
+      - name: Reclaim runner disk
+        run: |
+          df -h /
+          sudo rm -rf \
+            /opt/ghc \
+            /usr/share/dotnet \
+            /usr/local/share/boost \
+            /opt/hostedtoolcache/Python \
+            /opt/hostedtoolcache/PyPy \
+            /opt/hostedtoolcache/Ruby \
+            /opt/hostedtoolcache/go \
+            /opt/hostedtoolcache/node \
+            /opt/hostedtoolcache/Java \
+            /opt/hostedtoolcache/helm \
+            /opt/hostedtoolcache/kubectl \
+            /var/lib/docker/* \
+            ~/.cache/* 2>/dev/null || true
+          df -h /
 
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -113,6 +128,36 @@ jobs:
 
       - name: Get packages
         run: flutter pub get
+
+      # Restore Gradle + Rust build caches (same idea as upstream
+      # build-android.yml). Cold first runs simply miss and fill them.
+      - name: Cache Gradle
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/caches/build-cache-1
+            ~/.gradle/wrapper
+          key: tv-gradle-${{ matrix.abi }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'pubspec.lock') }}
+          restore-keys: |
+            tv-gradle-${{ matrix.abi }}-
+
+      - name: Cache Rust (rhttp target + registry)
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.rustup
+            ~/.cargo/registry
+            ~/.cargo/git
+            build/rhttp/build/${{ matrix.cargoDir }}
+          key: tv-rust-${{ matrix.abi }}-${{ hashFiles('pubspec.lock') }}
+          restore-keys: |
+            tv-rust-${{ matrix.abi }}-
+
+      - name: Disk report (pre-build)
+        run: |
+          df -h /
+          du -sh ~/.pub-cache ~/.gradle ~/.cargo ~/.rustup build 2>/dev/null || true
 
       # Diagnostic only (continue-on-error): surfaces Dart type errors in
       # the TV-edition files in the log within ~1 minute instead of after
