@@ -193,6 +193,20 @@ jobs:
         if: matrix.abi == 'arm64-v8a'
         run: flutter test test/cs_repo_url_test.dart
 
+      # The hosted runners have only ~8GB RAM and this build OOMs in the
+      # Rust/link stage (probe-verified: available RAM collapses to
+      # ~130MB while ~19GB disk stays free). Swap on the ample disk turns
+      # a fatal OOM-kill into slow-but-finishing paging under spikes.
+      - name: Add swap
+        run: |
+          sudo dd if=/dev/zero of=/swapfile bs=4M count=2560 status=none || true
+          sudo chmod 600 /swapfile || true
+          sudo mkswap /swapfile || true
+          sudo swapon /swapfile || echo "::warning::swapon failed - continuing without swap"
+          echo 10 | sudo tee /proc/sys/vm/swappiness || true
+          free -h || true
+          df -h / || true
+
       - name: Build TV APK (${{ matrix.abi }} only)
         run: |
           # Periodic mem/disk samples streamed live: if the runner dies
@@ -200,7 +214,7 @@ jobs:
           # stage with no output), the last sample shows whether memory
           # or disk ran out. 29GB free pre-build still died, so memory is
           # the prime suspect this run is instrumented to confirm.
-          (while true; do echo "=== PROBE $(date +%T) ==="; free -m | head -2; df -h / | tail -1; sleep 20; done) &
+          (while true; do echo "=== PROBE $(date +%T) ==="; free -m; df -h / | tail -1; sleep 20; done) &
           WATCHER=$!
           flutter build apk $BUILD_MODE --target-platform ${{ matrix.platform }}
           ec=$?
