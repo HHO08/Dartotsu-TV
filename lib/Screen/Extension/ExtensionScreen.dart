@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import '../../Core/ThemeManager/LanguageSwitcher.dart';
 import '../../Utils/Extensions/ContextExtensions.dart';
 import '../../Utils/Functions/NavigateToScreen.dart';
+import '../../Utils/TvMode.dart';
+import '../MainScreen.dart';
 import '../../Utils/Functions/SnackBar.dart';
 import '../../Utils/Nav/DpadNav.dart';
 import '../../Widgets/Components/AlertDialogBuilder.dart';
@@ -98,6 +100,12 @@ class ExtensionScreenState extends BaseScreen<ExtensionScreen>
   List<Widget> _buildActions() {
     var theme = Theme.of(context).colorScheme;
     return [
+      if (kTvEdition)
+        IconButton(
+          tooltip: 'Home',
+          icon: Icon(Icons.home_rounded, color: theme.primary),
+          onPressed: () => navigateToPage(context, const MainScreen()),
+        ),
       _buildServiceManager(),
       _buildRepoManager(),
       IconButton(

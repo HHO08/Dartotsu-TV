@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       release:
-        description: "Publish APKs to GitHub Release tv-v1.2.3-tv1"
+        description: "Publish APKs to GitHub Release tv-v1.2.4-tv2"
         type: boolean
         default: false
   push:
@@ -27,8 +27,8 @@ concurrency:
 
 env:
   FLUTTER_VERSION: "3.50.3"
-  TV_VERSION: "1.2.3-tv1"
-  TV_TAG: "tv-v1.2.3-tv1"
+  TV_VERSION: "1.2.4-tv2"
+  TV_TAG: "tv-v1.2.4-tv2"
 
 jobs:
   build:
@@ -216,7 +216,7 @@ jobs:
           # the prime suspect this run is instrumented to confirm.
           (while true; do echo "=== PROBE $(date +%T) ==="; free -m; df -h / | tail -1; sleep 20; done) &
           WATCHER=$!
-          flutter build apk $BUILD_MODE --target-platform ${{ matrix.platform }}
+          flutter build apk $BUILD_MODE --target-platform ${{ matrix.platform }} --split-per-abi
           ec=$?
           kill $WATCHER 2>/dev/null || true
           echo "BUILD_EXIT=$ec"
@@ -230,7 +230,7 @@ jobs:
           ABI: ${{ matrix.abi }}
         run: |
           ls -lh
-          apk=$(ls app-*.apk | head -n1)
+          apk=$(ls app-${ABI}-*.apk | head -n1)
           mv "$apk" "DartotsuTV_Android_${ABI}_v${TV_VERSION}.apk"
           sha256sum "DartotsuTV_Android_${ABI}_v${TV_VERSION}.apk"
           ls -lh

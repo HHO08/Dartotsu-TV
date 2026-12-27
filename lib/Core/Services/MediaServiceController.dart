@@ -11,6 +11,7 @@ import '../../Api/Services/MyAnimeList/MalService.dart';
 import '../../Api/Services/Simkl/SimklService.dart';
 import '../../Api/Services/Trakt/TraktService.dart';
 import '../../Utils/Functions/SnackBar.dart';
+import '../../Utils/TvMode.dart';
 import '../Preferences/PrefManager.dart';
 import 'MediaService.dart';
 
@@ -49,7 +50,13 @@ class MediaServiceController extends AppController {
     ]);
 
     currentService = Live<MediaService>(
-      _byId(PrefName.service.value) ?? services.first,
+      // TV Lite is extensions-only: always start on the extension service.
+      kTvEdition
+          ? services.firstWhere(
+              (s) => s is ExtensionService,
+              orElse: () => services.first,
+            )
+          : (_byId(PrefName.service.value) ?? services.first),
     );
   }
 

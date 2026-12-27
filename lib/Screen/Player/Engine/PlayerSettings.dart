@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import '../../../Core/Preferences/PrefManager.dart';
+import '../../../Utils/TvMode.dart';
 import '../../../Core/Fonts/AppFonts.dart';
 import '../../../Core/State/State.dart';
 import 'ColorPresets.dart';
@@ -123,10 +124,12 @@ class PlayerSettings {
   bool get useLibass => _get('useLibass', false);
   set useLibass(bool v) => _v['useLibass'] = v;
 
-  String get decoder => _get(
-    'decoder',
-    Platform.isLinux ? 'sw' : (Platform.isIOS ? 'hw' : 'auto'),
-  );
+  String get decoder => kTvEdition
+      ? 'hw'
+      : _get(
+          'decoder',
+          Platform.isLinux ? 'sw' : (Platform.isIOS ? 'hw' : 'auto'),
+        );
   set decoder(String v) => _v['decoder'] = v;
   String get videoOutput => _get('videoOutput', 'auto');
   set videoOutput(String v) => _v['videoOutput'] = v;
@@ -181,11 +184,11 @@ class PlayerSettings {
   set videoSync(String v) => _v['videoSync'] = v;
   bool get interpolation => _get('interpolation', false);
   set interpolation(bool v) => _v['interpolation'] = v;
-  int get cacheSeconds => _get('cacheSeconds', 300);
+  int get cacheSeconds => kTvEdition ? 60 : _get('cacheSeconds', 300);
   set cacheSeconds(int v) => _v['cacheSeconds'] = v;
-  int get readahead => _get('readahead', 30);
+  int get readahead => kTvEdition ? 10 : _get('readahead', 30);
   set readahead(int v) => _v['readahead'] = v;
-  int get bufferMb => _get('bufferMb', 64);
+  int get bufferMb => kTvEdition ? 32 : _get('bufferMb', 64);
   set bufferMb(int v) => _v['bufferMb'] = v;
   int get decoderThreads => _get('decoderThreads', 4);
   set decoderThreads(int v) => _v['decoderThreads'] = v;

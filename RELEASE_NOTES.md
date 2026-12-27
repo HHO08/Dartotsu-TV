@@ -1,34 +1,34 @@
-# Dartotsu TV Edition — v1.2.3-tv1
+# Dartotsu TV Lite — v1.2.4-tv2
 
-نسخة Android TV من [Dartotsu](https://github.com/aayush2622/Dartotsu) مبنية من سورسه الرسمي مع تعديلات مخصّصة للتلفاز والريموت.
+نسخة أخف بكثير من tv1، مركّزة على الإضافات فقط (Extensions-Only):
 
-## ماذا تغيّر عن النسخة الأصلية؟
+- **الشاشة الرئيسية = الإضافات دائمًا**: التطبيق يفتح مباشرة على شاشة Extensions (مع زر 🏠 صغير للرجوع للواجهة العادية عند الحاجة).
+- **بدون حسابات نهائيًا**: حُذف قسم تسجيل الدخول بالكامل. لا AniList / MAL / Simkl / Trakt / Kitsu / MangaBaka / MangaUpdates / AnimePlanet / Comick — التطبيق يعمل بالإضافات فقط، وحتى التوكنات القديمة من أي تثبيت سابق تُمسح عند أول تشغيل لهذه النسخة.
+- **بدون Discord RPC** نهائيًا، وبدون مزامنة/تنبيهات التتبع في الخلفية.
+- **إصلاح لاغ المشغّل**: فك التشفير بالهاردوير (MediaCodec) مفروض دائمًا، وأُلغي الرجوع التلقائي لفك التشفير بالبرمجيات (السبب الرئيسي للّاغ على بوكسات TV الضعيفة، وكان يبقى أيّامًا بعد تفعيله مرة واحدة).
+- **إصلاح الطرد التلقائي / الكراشات (نفاد الذاكرة)**: تقليص كاش المشغّل بقوة — cache من 300s إلى 60s، readahead من 30s إلى 10s، buffer من 64MB إلى 32MB، وذاكرة التورنت من 256MiB إلى 64MiB.
+- **بدون أنيميشن** في الانتقال بين الشاشات الرئيسية (فتح أسرع واستجابة أخف للريموت).
+- **APK أخف**: كل ملف الآن يحتوي مكتبات معماريته فقط (split-per-abi) بلا ~7MB زائدة.
 
-- **دعم Short Code كامل (مثل CloudStream):** اكتب الكود فقط بدل رابط كامل — مثل `megarepo` أو `3737` أو `cspr` أو `0094` — أو أي كود `cutt.ly`، أو بادئة `!` لروابط `py.md`، أو رابط ملصق `https://cutt.ly/...` / `https://py.md/...`. الأكواد المعروفة (`megarepo`/`3737`/`cspr`/`0094`) تتعرّف عليها النسخة فوراً حتى بلا إنترنت؛ أي كود آخر يُحلّ عبر إعادة توجيه الـshortener. يعمل في كل نوافذ "إضافة مستودع" (وليس CloudStream فقط) وفي نافذة إضافة مستودع الإضافات (plugins).
-- **إصلاح روابط `cloudstreamrepo://` و `https://cs.repo/...`:** روابط التثبيت التي تنشرها المستودعات وويكي CloudStream كانت تُسقَط بصمت (لا intent-filter في الـManifest، وشرط `host == add-repo` في الـdeep-link handler). الآن تصل للتطبيق، تُحلّ، وتعرض تأكيداً قبل الإضافة.
-- **Android TV أولاً:** اسم "Dartotsu TV" في لانشر التلفاز، بانر TV (320×180 موجود أصلاً)، اتجاه أفقي، ميزات `gamepad` اختيارية، وإبقاء `leanback` اختيارية عمداً حتى تُثبّت على بوكسات TV غير المعتمدة (Sideload).
-- **مخففة لبوكسات TV الضعيفة:** بناء ARM فقط (`armeabi-v7a` + `arm64-v8a`) بلا Universal/x86، تخفيض ذاكرة صور التطبيق من 96MB إلى 32MB عند اكتشاف TV فعلياً (عبر UiMode)، وحذف إذن الكاميرا (لا كاميرا في التلفاز/USB scanner غير عملي بالريموت) حتى على مستوى الـmanifest merger.
-- **حماية من التحديث المدمّر:** المحدّث الداخلي الأصلي يشير لبناءات الهاتف الأصلية — تثبيتها كان سيمسح كل تعديلات TV. في هذه النسخة التحديث التلقائي معطّل (يدوي من GitHub Releases)، مع رسالة واضحة عند طلب الفحص يدوياً.
+دعم **Short Code** (CloudStream وغيره: اكتب الكود المختصر مثل `0094` أو `cspr` بدل الرابط الطويل) ما زال موجودًا كما في tv1.
 
-التنقّل بالريموت (D-pad) وكل ميزات Dartotsu الأصلية باقية كما هي من السورس.
-
-## أي ملف أثبّت؟
-
-| جهازك | الملف |
-|---|---|
-| بوكس TV حديث (أغلب الأجهزة حالياً) | `DartotsuTV_Android_arm64-v8a_v1.2.3-tv1.apk` |
-| بوكس TV قديم / 32-bit | `DartotsuTV_Android_armeabi-v7a_v1.2.3-tv1.apk` |
-
-> ملفات `*-STOCK.apk*` إن وُجدت في هذا الإصدار هي APK الأصلي الرسمي v1.2.2 من upstream كما هو، للرجوع فقط — ليست نسخة TV.
-
-## طريقة إضافة مستودع بالـShort Code على التلفاز
-
-1. افتح **الإضافات/Extensions** ← **المستودعات Repositories** ← **إضافة مستودع**.
-2. اكتب الكود فقط (مثلاً `megarepo`) — أو الصق الرابط الكامل، كلا الشكلين يعمل. حقل النص يُفتح تلقائياً بلوحة مفاتيح التلفاز، وزر Enter/OK في الريموت يؤكد مباشرة.
-3. انتظر تحميل المستودع، ثم ثبّت الإضافات التي تريدها من قائمة "المتاح".
-
-تنبيه: الإضافات والمستودعات من جهات ثالثة أنت مسؤول عنها؛ Dartotsu نفسه أداة تتبّع/إدارة ولا يستضيف محتوى.
+## التثبيت
+حمّل ملف معمارية جهازك (`arm64-v8a` لمعظم بوكسات TV الحديثة، `armeabi-v7a` للأجهزة الأقدم) وثبّته. يُثبَّت فوق tv1 مباشرةً مع الحفاظ على إضافاتك وإعداداتك.
 
 ---
 
-Android TV build of Dartotsu from upstream source: full CloudStream-style shortcode support (bare codes, numeric codes, `cutt.ly` / `py.md` links, `cloudstreamrepo://` and `cs.repo` install links), ARM-only lightweight APKs, TV launcher/landscape/gamepad handling, lower memory footprint on real TV devices, and the upstream self-updater disabled so it cannot overwrite this edition with a phone build.
+# Dartotsu TV Lite — v1.2.4-tv2
+
+A much lighter build than tv1, extensions-only:
+
+- **Home screen is always Extensions** — the app opens straight onto the Extensions screen (small 🏠 button to reach the regular UI when needed).
+- **No accounts at all** — the login section is gone. No AniList/MAL/Simkl/Trakt/Kitsu/MangaBaka/MangaUpdates/AnimePlanet/Comick: the app runs on extensions only. Any old tokens from a previous install are wiped on first launch of this build.
+- **No Discord RPC**, no background tracker sync/alerts.
+- **Player lag fixed** — hardware decoding (MediaCodec) is forced on, and the software-rendering auto-fallback (the main cause of lag on weak TV boxes, which used to stick for days once triggered) is disabled.
+- **Auto-exit / OOM crashes fixed** — player caches slashed: cache 300s→60s, readahead 30s→10s, buffer 64MB→32MB, torrent demuxer 256MiB→64MiB.
+- **No animations** on main screen transitions.
+- **Lighter APKs** — true per-ABI splits, no spare-architecture libraries.
+
+Short Code support (type `0094` or `cspr` instead of the long repo URL) from tv1 is still included.
+
+Installs over tv1, keeping your extensions and settings.

@@ -44,6 +44,7 @@ import 'Screen/Reader/Engine/ReaderSettings.dart';
 import 'Core/SettingsSync/GithubAuth.dart';
 import 'Core/SettingsSync/SettingsSync.dart';
 import 'Core/State/State.dart';
+import 'Utils/TvMode.dart';
 import 'Screen/Detail/Watch/Data/Media/MediaRecord.dart';
 import 'Screen/Detail/Watch/Data/Media/ResumeStore.dart';
 
@@ -60,6 +61,7 @@ class DI {
     _lazyServices();
     _lazyOffline();
     _lazyDiscord();
+    _wipeLiteAccounts();
   }
 
   static void _wireHooks() {
@@ -137,11 +139,25 @@ class DI {
     lazyPut<DownloadEngine>(DownloadEngine.new);
   }
 
+  /// TV Lite has no accounts: clear any tracker tokens left over from a
+  /// previous (non-lite) install so nothing can ever sync, and make sure
+  /// no login UI is reachable.
+  static void _wipeLiteAccounts() {
+    if (!kTvEdition) return;
+    final controller = find<MediaServiceController>();
+    for (final service in controller.services) {
+      final auth = service.auth;
+      if (auth != null && auth.isLoggedIn) auth.logout();
+    }
+  }
+
   static void _lazyDiscord() {
-    lazyPut<DiscordPresenceController>(DiscordPresenceController.new);
-    lazyPut<DiscordRpcRouter>(DiscordRpcRouter.new);
-    lazyPut<BaseDiscordRPC>(() => find<DiscordRpcRouter>());
-    lazyPut<DiscordAccount>(DiscordAccount.new);
+    if (!kTvEdition) {
+      lazyPut<DiscordPresenceController>(DiscordPresenceController.new);
+      lazyPut<DiscordRpcRouter>(DiscordRpcRouter.new);
+      lazyPut<BaseDiscordRPC>(() => find<DiscordRpcRouter>());
+      lazyPut<DiscordAccount>(DiscordAccount.new);
+    }
     lazyPut<TrayController>(TrayController.new);
     lazyPut<GamepadNav>(GamepadNav.new);
   }

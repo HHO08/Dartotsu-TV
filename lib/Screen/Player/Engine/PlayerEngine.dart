@@ -9,6 +9,7 @@ import 'package:path/path.dart' as p;
 import '../../../Logger.dart';
 import '../../../Core/Fonts/AppFonts.dart';
 import '../../../Core/Preferences/PrefManager.dart';
+import '../../../Utils/TvMode.dart';
 import '../../../Core/Preferences/StorageManager.dart';
 import '../../../Core/State/State.dart';
 import '../../../Core/ThemeManager/LanguageSwitcher.dart';
@@ -136,14 +137,18 @@ class PlayerEngine {
         _autoLasts.inMilliseconds;
   }
 
-  static bool get softwareRender =>
-      (_manual ??=
-          PrefManager.getCustomVal<bool>(
-            _softwareKey,
-            location: PrefLocation.PLAYER,
-          ) ??
-          false) ||
-      _autoOn;
+  static bool get softwareRender {
+    // TV Lite: never drop to software rendering. On weak TV boxes it is
+    // the main source of lag, and the auto-fallback used to stick for days.
+    if (kTvEdition) return false;
+    return ((_manual ??=
+            PrefManager.getCustomVal<bool>(
+              _softwareKey,
+              location: PrefLocation.PLAYER,
+            ) ??
+            false) ||
+        _autoOn);
+  }
 
   static set softwareRender(bool value) {
     _manual = value;
@@ -743,7 +748,7 @@ class PlayerEngine {
         ('cache', 'yes'),
         ('cache-pause-initial', 'yes'),
         ('cache-pause-wait', '8'),
-        ('demuxer-max-bytes', '256MiB'),
+        ('demuxer-max-bytes', kTvEdition ? '64MiB' : '256MiB'),
         ('force-seekable', 'yes'),
         (
           'stream-lavf-o',

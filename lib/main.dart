@@ -39,6 +39,7 @@ import 'Logger.dart';
 import 'Screen/Downloads/DownloadsLauncher.dart';
 import 'Screen/Error/ErrorScreen.dart';
 import 'Screen/MainScreen.dart';
+import 'Screen/Extension/ExtensionScreen.dart';
 import 'Screen/Onboarding/OnboardingScreen.dart';
 import 'Screen/Splash/SplashApp.dart';
 import 'Utils/Functions/AppShortcuts.dart';
@@ -268,13 +269,13 @@ Future<void> _postInit(List<String> args) async {
   }
   await Future<void>.delayed(_backgroundDelay);
   IdMapper.warm();
-  find<ActivityAlerts>().start();
-  find<CommentAlerts>().start();
+  if (!kTvEdition) find<ActivityAlerts>().start();
+  if (!kTvEdition) find<CommentAlerts>().start();
   find<SourceAlerts>().start();
   unawaited(find<AppUpdater>().checkForUpdate());
-  find<SyncController>().startAuto();
+  if (!kTvEdition) find<SyncController>().startAuto();
   find<TrayController>().start();
-  find<DiscordPresenceController>().start();
+  if (!kTvEdition) find<DiscordPresenceController>().start();
   find<GamepadNav>().start();
 }
 
@@ -383,7 +384,9 @@ class _MyAppState extends State<MyApp> {
                 theme: _theme.light,
                 darkTheme: _theme.dark,
                 home: PrefName.hasCompletedOnboarding.value
-                    ? const MainScreen()
+                    ? (kTvEdition
+                          ? const ExtensionScreen()
+                          : const MainScreen())
                     : const OnboardingScreen(),
               ),
             );

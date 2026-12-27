@@ -28,9 +28,12 @@ import '../../Social/SocialNavigation.dart';
 import 'BellButton.dart';
 import 'HeaderAvatar.dart';
 import '../../../Core/State/State.dart';
+import '../../../Utils/TvMode.dart';
 import '../../../Core/ThemeManager/LanguageSwitcher.dart';
 
 void showAccountSheet(BuildContext context, MediaServiceController controller) {
+  // TV Lite: the account/login sheet does not exist.
+  if (kTvEdition) return;
   final service = controller.currentService.value;
   final me = service.socialView?.currentUserId;
   final social = service.socialView != null && service.isLoggedIn && me != null;

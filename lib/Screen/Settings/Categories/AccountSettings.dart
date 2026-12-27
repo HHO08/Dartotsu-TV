@@ -13,8 +13,11 @@ import '../SettingsSync/SettingsSyncScreen.dart';
 import '../Sync/SyncScreen.dart';
 import '../Discord/DiscordSettingsScreen.dart';
 import '../../../Core/State/State.dart';
+import '../../../Utils/TvMode.dart';
 
 List<Setting> accountSettings(BuildContext context) {
+  // TV Lite: no accounts, no trackers, no login section at all.
+  if (kTvEdition) return const [];
   final service = find<MediaServiceController>().currentService.value;
   final auth = service.auth;
   final user = auth?.user.value;
