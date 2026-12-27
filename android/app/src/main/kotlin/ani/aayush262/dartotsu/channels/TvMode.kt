@@ -10,6 +10,6 @@ fun Activity.registerTvMode(messenger: BinaryMessenger) {
         .setMethodCallHandler { call, result ->
             if (call.method != "isTv") return@setMethodCallHandler result.notImplemented()
             val mode = resources.configuration.uiMode and Configuration.UI_MODE_TYPE_MASK
-            result.success(mode == Configuration.UI_MODE_TYPE_TV)
+            result.success(mode == Configuration.UI_MODE_TYPE_TELEVISION)
         }
 }
